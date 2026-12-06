@@ -8,10 +8,14 @@ export default function JobDetails() {
     const navigate = useNavigate();
 
     const [job, setJob] = useState(null);
+
     const [loading, setLoading] = useState(true);
     const [applying, setApplying] = useState(false);
+
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+
+    const [resume, setResume] = useState(null);
 
     useEffect(() => {
         loadJob();
@@ -52,42 +56,122 @@ export default function JobDetails() {
     };
 
 
+    const handleResumeChange = (event) => {
+
+        const file = event.target.files[0];
+
+        setError("");
+        setSuccess("");
+
+        if (!file) {
+            setResume(null);
+            return;
+        }
+
+        // Only PDF files are allowed
+        if (file.type !== "application/pdf") {
+
+            setResume(null);
+
+            event.target.value = "";
+
+            setError(
+                "Please upload your resume in PDF format."
+            );
+
+            return;
+        }
+
+        setResume(file);
+    };
+
+
     const handleApply = async () => {
 
         if (!job) {
             return;
         }
 
+        setError("");
+        setSuccess("");
+
+        const user = JSON.parse(
+            localStorage.getItem("user")
+        );
+
+        if (!user) {
+
+            navigate("/login");
+
+            return;
+        }
+
+        // Resume is required
+        if (!resume) {
+
+            setError(
+                "Please select your resume PDF before applying."
+            );
+
+            return;
+        }
+
         try {
 
             setApplying(true);
-            setError("");
-            setSuccess("");
 
-            const user = JSON.parse(
-                localStorage.getItem("user")
+            /*
+             * STEP 1
+             * Create the application
+             */
+            const applicationResponse =
+                await axiosInstance.post(
+                    "/candidates",
+                    {
+                        name: user.name,
+                        email: user.email,
+                        phone: "",
+                        source: "WEBSITE",
+                        jobId: job.id
+                    }
+                );
+
+            /*
+             * Backend returns the newly created Candidate.
+             * We need its ID to upload the resume.
+             */
+            const candidateId =
+                applicationResponse.data.id;
+
+
+            /*
+             * STEP 2
+             * Upload the resume PDF
+             */
+            const formData = new FormData();
+
+            formData.append(
+                "file",
+                resume
             );
 
-            if (!user) {
-
-                navigate("/login");
-
-                return;
-            }
-
             await axiosInstance.post(
-                "/candidates",
+                `/candidates/${candidateId}/resume`,
+                formData,
                 {
-                    name: user.name,
-                    email: user.email,
-                    phone: "",
-                    source: "WEBSITE",
-                    jobId: job.id
+                     headers: {
+            "Content-Type": "multipart/form-data",
+        },
                 }
             );
 
+
+            /*
+             * Both application and resume
+             * were successfully submitted.
+             */
             setSuccess(
-                "Application submitted successfully!"
+                "Application and resume submitted successfully!"
             );
 
         }
@@ -128,7 +212,6 @@ export default function JobDetails() {
                 Loading job...
 
             </div>
-
         );
     }
 
@@ -185,7 +268,6 @@ export default function JobDetails() {
                 </div>
 
             </div>
-
         );
     }
 
@@ -227,6 +309,8 @@ export default function JobDetails() {
                     p-8
                     shadow-2xl
                 ">
+
+                    {/* Job Header */}
 
                     <div className="
                         flex
@@ -302,6 +386,8 @@ export default function JobDetails() {
                     " />
 
 
+                    {/* Job Description */}
+
                     <section>
 
                         <h2 className="
@@ -328,6 +414,105 @@ export default function JobDetails() {
                     </section>
 
 
+                    {/* Resume Upload */}
+
+                    {job.status === "OPEN" && !success && (
+
+                        <div className="
+                            mt-8
+                            bg-[#111827]
+                            border
+                            border-slate-800
+                            rounded-xl
+                            p-6
+                        ">
+
+                            <h2 className="
+                                text-xl
+                                font-semibold
+                                text-white
+                            ">
+
+                                Upload Your Resume
+
+                            </h2>
+
+                            <p className="
+                                text-slate-400
+                                text-sm
+                                mt-2
+                            ">
+
+                                Upload your latest resume in PDF format
+                                to apply for this position.
+
+                            </p>
+
+
+                            <div className="mt-5">
+
+                                <label className="
+                                    block
+                                    text-sm
+                                    font-medium
+                                    text-slate-300
+                                    mb-2
+                                ">
+
+                                    Resume PDF
+                                    <span className="text-red-400">
+                                        {" "}*
+                                    </span>
+
+                                </label>
+
+
+                                <input
+                                    type="file"
+                                    accept=".pdf,application/pdf"
+                                    onChange={handleResumeChange}
+                                    className="
+                                        block
+                                        w-full
+                                        text-sm
+                                        text-slate-400
+                                        file:mr-4
+                                        file:py-2
+                                        file:px-4
+                                        file:rounded-lg
+                                        file:border-0
+                                        file:bg-violet-600
+                                        file:text-white
+                                        file:font-medium
+                                        hover:file:bg-violet-700
+                                        cursor-pointer
+                                    "
+                                />
+
+
+                                {resume && (
+
+                                    <p className="
+                                        text-green-400
+                                        text-sm
+                                        mt-3
+                                    ">
+
+                                        Selected: {resume.name}
+
+                                    </p>
+
+                                )}
+
+                            </div>
+
+                        </div>
+
+                    )}
+
+
+                    {/* Error */}
+
                     {error && (
 
                         <div className="
@@ -347,6 +532,8 @@ export default function JobDetails() {
                     )}
 
 
+                    {/* Success */}
+
                     {success && (
 
                         <div className="
@@ -365,6 +552,8 @@ export default function JobDetails() {
 
                     )}
 
+
+                    {/* Buttons */}
 
                     <div className="
                         border-t
@@ -437,6 +626,5 @@ export default function JobDetails() {
             </div>
 
         </div>
-
     );
 }

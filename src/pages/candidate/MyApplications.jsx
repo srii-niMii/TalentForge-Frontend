@@ -38,7 +38,7 @@ export default function MyApplications() {
 
             setError(
                 error.response?.data?.message ||
-                "No applications found."
+                "Unable to load your applications."
             );
 
         }
@@ -50,45 +50,31 @@ export default function MyApplications() {
     };
 
 
-    const getStageStyle = (stage) => {
+    const getStatusStyle = (stage) => {
 
         switch (stage) {
 
             case "APPLIED":
-                return "bg-blue-500/10 text-blue-400 border-blue-500/30";
+                return "bg-blue-500/10 text-blue-400 border-blue-500/20";
 
             case "SCREENING":
-                return "bg-yellow-500/10 text-yellow-400 border-yellow-500/30";
+                return "bg-yellow-500/10 text-yellow-400 border-yellow-500/20";
 
             case "INTERVIEW":
-                return "bg-purple-500/10 text-purple-400 border-purple-500/30";
+                return "bg-purple-500/10 text-purple-400 border-purple-500/20";
 
-            case "SELECTED":
-                return "bg-green-500/10 text-green-400 border-green-500/30";
+            case "OFFER":
+                return "bg-green-500/10 text-green-400 border-green-500/20";
+
+            case "HIRED":
+                return "bg-green-500/10 text-green-400 border-green-500/20";
 
             case "REJECTED":
-                return "bg-red-500/10 text-red-400 border-red-500/30";
+                return "bg-red-500/10 text-red-400 border-red-500/20";
 
             default:
-                return "bg-slate-500/10 text-slate-400 border-slate-500/30";
+                return "bg-slate-500/10 text-slate-400 border-slate-500/20";
         }
-    };
-
-
-    const formatDate = (date) => {
-
-        if (!date) {
-            return "N/A";
-        }
-
-        return new Date(date).toLocaleDateString(
-            "en-IN",
-            {
-                day: "2-digit",
-                month: "short",
-                year: "numeric"
-            }
-        );
     };
 
 
@@ -97,7 +83,6 @@ export default function MyApplications() {
         <div className="
             min-h-screen
             bg-[#070B14]
-            text-white
         ">
 
             <Navbar />
@@ -124,6 +109,7 @@ export default function MyApplications() {
                     <h1 className="
                         text-4xl
                         font-bold
+                        text-white
                         mt-2
                     ">
                         My Applications
@@ -133,7 +119,7 @@ export default function MyApplications() {
                         text-slate-400
                         mt-2
                     ">
-                        Track the status of your job applications.
+                        Track the jobs you have applied for.
                     </p>
 
                 </div>
@@ -148,7 +134,7 @@ export default function MyApplications() {
                         text-center
                         text-slate-400
                     ">
-                        Loading your applications...
+                        Loading applications...
                     </div>
 
                 )}
@@ -184,6 +170,7 @@ export default function MyApplications() {
                         <h2 className="
                             text-xl
                             font-semibold
+                            text-white
                         ">
                             No applications yet
                         </h2>
@@ -192,11 +179,11 @@ export default function MyApplications() {
                             text-slate-400
                             mt-2
                         ">
-                            Start applying for jobs to see
-                            your applications here.
+                            You haven't applied for any jobs yet.
                         </p>
 
                         <button
+                            type="button"
                             onClick={() =>
                                 navigate("/candidate/jobs")
                             }
@@ -205,10 +192,11 @@ export default function MyApplications() {
                                 bg-violet-600
                                 hover:bg-violet-700
                                 text-white
+                                font-semibold
                                 px-6
                                 py-3
                                 rounded-xl
-                                font-semibold
+                                transition
                             "
                         >
                             Browse Jobs
@@ -241,7 +229,7 @@ export default function MyApplications() {
                                     border-slate-800
                                     rounded-2xl
                                     p-6
-                                    hover:border-violet-500/40
+                                    hover:border-violet-500/50
                                     transition
                                 "
                             >
@@ -253,36 +241,23 @@ export default function MyApplications() {
                                     gap-4
                                 ">
 
-                                    <div>
-
-                                        <h2 className="
-                                            text-xl
-                                            font-semibold
-                                        ">
-                                            {application.job?.title ||
-                                                "Job"}
-                                        </h2>
-
-                                        <p className="
-                                            text-violet-400
-                                            mt-2
-                                        ">
-                                            {application.job?.department ||
-                                                "Department not available"}
-                                        </p>
-
-                                    </div>
-
+                                    <h2 className="
+                                        text-xl
+                                        font-semibold
+                                        text-white
+                                    ">
+                                        {application.job?.title}
+                                    </h2>
 
                                     <span className={`
-                                        border
                                         px-3
                                         py-1
                                         rounded-full
+                                        border
                                         text-xs
                                         font-medium
                                         whitespace-nowrap
-                                        ${getStageStyle(
+                                        ${getStatusStyle(
                                             application.currentStage
                                         )}
                                     `}>
@@ -292,81 +267,59 @@ export default function MyApplications() {
                                 </div>
 
 
-                                <div className="
-                                    border-t
-                                    border-slate-800
-                                    my-5
-                                " />
-
-
-                                <div className="
-                                    text-sm
-                                    space-y-3
+                                <p className="
+                                    text-violet-400
+                                    mt-4
+                                    font-medium
                                 ">
-
-                                    <div className="
-                                        flex
-                                        justify-between
-                                    ">
-
-                                        <span className="
-                                            text-slate-500
-                                        ">
-                                            Applied
-                                        </span>
-
-                                        <span className="
-                                            text-slate-300
-                                        ">
-                                            {formatDate(
-                                                application.createdAt
-                                            )}
-                                        </span>
-
-                                    </div>
+                                    {application.job?.department}
+                                </p>
 
 
-                                    <div className="
-                                        flex
-                                        justify-between
-                                    ">
+                                <p className="
+                                    text-slate-400
+                                    mt-4
+                                    line-clamp-3
+                                ">
+                                    {application.job?.description}
+                                </p>
 
-                                        <span className="
-                                            text-slate-500
-                                        ">
-                                            Status
-                                        </span>
 
-                                        <span className="
-                                            text-slate-300
-                                        ">
-                                            {application.currentStage}
-                                        </span>
-
-                                    </div>
-
+                                <div className="
+                                    mt-5
+                                    text-sm
+                                    text-slate-500
+                                ">
+                                    Applied on{" "}
+                                    {application.createdAt
+                                        ? new Date(
+                                            application.createdAt
+                                        ).toLocaleDateString()
+                                        : "N/A"
+                                    }
                                 </div>
 
 
                                 <button
+                                    type="button"
                                     onClick={() =>
                                         navigate(
-                                            `/candidate/jobs/${application.job?.id}`
+                                            `/candidate/applications/${application.id}`
                                         )
                                     }
                                     className="
                                         mt-6
                                         w-full
-                                        border
-                                        border-slate-700
-                                        hover:bg-slate-800
-                                        text-slate-300
+                                        bg-violet-600
+                                        hover:bg-violet-700
+                                        text-white
+                                        font-semibold
                                         py-3
                                         rounded-xl
                                         transition
                                     "
                                 >
-                                    View Job
+                                    View Application
                                 </button>
 
                             </div>
@@ -380,6 +333,5 @@ export default function MyApplications() {
             </main>
 
         </div>
-
     );
 }

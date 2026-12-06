@@ -13,6 +13,7 @@ import Register from "../pages/auth/Register";
 import CandidateJobs from "../pages/candidate/CandidateJobs";
 import JobDetails from "../pages/candidate/JobDetails";
 import MyApplications from "../pages/candidate/MyApplications";
+import CandidateApplication from "../pages/candidate/CandidateApplication";
 
 export default function AppRoutes() {
 
@@ -45,6 +46,17 @@ export default function AppRoutes() {
                 <Route
                     path="/candidate/jobs"
                     element={<CandidateJobs />}
+                />
+
+                <Route
+                    path="/candidate/applications"
+                    element={<MyApplications />}
+                />
+
+
+                <Route
+                    path="/candidate/applications/:id"
+                    element={<CandidateApplication />}
                 />
 
                 <Route
