@@ -52,7 +52,7 @@ export default function CandidateRegister() {
         try {
 
             await axiosInstance.post(
-                "/auth/register/candidate",
+                "/api/auth/register/candidate",
                 {
                     name: form.name.trim(),
                     email: form.email.trim(),

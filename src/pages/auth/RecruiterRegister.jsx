@@ -43,7 +43,7 @@ export default function RecruiterRegister() {
         try {
 
             await axiosInstance.post(
-                "/auth/register/recruiter",
+                "/api/auth/register/recruiter",
                 {
                     name: form.name,
                     email: form.email,
